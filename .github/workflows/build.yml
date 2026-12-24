@@ -30,11 +30,17 @@ jobs:
           echo "$BUILD_TOOLS_DIR" >> "$GITHUB_PATH"
 
       - name: Build universal JAR (Desktop + Android)
-        working-directory: von-neumann-core
-        run: gradle deploy
+        run: |
+          MOD_DIR=$(dirname "$(find . -maxdepth 2 -name "build.gradle.kts" | head -n 1)")
+          echo "Building mod in $MOD_DIR"
+          cd "$MOD_DIR"
+          gradle deploy
+          mkdir -p ../dist
+          cp build/libs/*.jar ../dist/
+          rm -f ../dist/*Desktop.jar ../dist/*Android.jar
 
       - name: Upload compiled mod JAR
         uses: actions/upload-artifact@v4
         with:
-          name: VonNeumannCore
-          path: von-neumann-core/build/libs/VonNeumannCore.jar
+          name: CompiledMod
+          path: dist/*.jar
